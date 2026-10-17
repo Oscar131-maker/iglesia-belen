@@ -50,6 +50,10 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 # patron idiomatico de FastAPI en todo este proyecto, no un bug.
 ignore = ["B008"]
 
+# Migraciones alembic son codigo autogenerado: estilo no aplica.
+[tool.ruff.lint.per-file-ignores]
+"alembic/**" = ["E", "F", "I", "UP", "B", "SIM"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true

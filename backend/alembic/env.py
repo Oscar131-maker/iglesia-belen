@@ -13,22 +13,22 @@ from app.core import outbox as core_outbox  # noqa: F401
 from app.core.config import get_settings
 from app.core.db import Base
 from app.modules.asistencia import models as asistencia_models  # noqa: F401
+
+# Importar models de cada modulo para que Alembic los detecte en
+# target_metadata. Cada modulo nuevo debe agregarse aqui.
+from app.modules.beneficios import models as beneficios_models  # noqa: F401
 from app.modules.campos import models as campos_models  # noqa: F401
 from app.modules.cargos import models as cargos_models  # noqa: F401
 from app.modules.catalogos import models as catalogos_models  # noqa: F401
 from app.modules.comprobantes import models as comprobantes_models  # noqa: F401
 from app.modules.documentos import models as documentos_models  # noqa: F401
 from app.modules.escuela_dominical import models as escuela_dominical_models  # noqa: F401
-
-# Importar models de cada modulo para que Alembic los detecte en
-# target_metadata. Cada modulo nuevo debe agregarse aqui.
-from app.modules.beneficios import models as beneficios_models  # noqa: F401
 from app.modules.iam import models as iam_models  # noqa: F401
 from app.modules.justificaciones import models as justificaciones_models  # noqa: F401
 from app.modules.membresia import models as membresia_models  # noqa: F401
-from app.modules.registros_varios import models as registros_varios_models  # noqa: F401
 from app.modules.parametros import models as parametros_models  # noqa: F401
 from app.modules.personas import models as personas_models  # noqa: F401
+from app.modules.registros_varios import models as registros_varios_models  # noqa: F401
 from app.modules.voz_voto import models as voz_voto_models  # noqa: F401
 
 config = context.config
