@@ -10,7 +10,7 @@ from datetime import datetime
 
 from app.core.celery_app import celery_app
 from app.core.config import get_settings
-from app.core.db import AsyncSessionLocal
+from app.core.db import task_session
 from app.modules.documentos import service
 from app.modules.documentos.models import TrabajoExportacion
 
@@ -40,7 +40,7 @@ async def _generar_archivo(job: TrabajoExportacion) -> str:
 
 
 async def _procesar_exportacion_async(job_id: str) -> None:
-    async with AsyncSessionLocal() as session:
+    async with task_session() as session:
         job = await service.obtener_job(session, uuid.UUID(job_id))
         if job is None:
             return

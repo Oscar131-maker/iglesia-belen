@@ -8,7 +8,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 from app.core.celery_app import celery_app
-from app.core.db import AsyncSessionLocal
+from app.core.db import task_session
 from app.core.outbox import EventoOutbox
 
 MAX_INTENTOS = 5
@@ -20,7 +20,7 @@ _HANDLERS: dict[str, str] = {
 
 
 async def _procesar_pendientes_async() -> None:
-    async with AsyncSessionLocal() as session:
+    async with task_session() as session:
         result = await session.execute(
             select(EventoOutbox)
             .where(EventoOutbox.procesado_en.is_(None))

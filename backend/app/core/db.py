@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -42,3 +43,24 @@ async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
         if session.is_active:
             await session.rollback()
         await session.close()
+
+
+@asynccontextmanager
+async def task_session() -> AsyncGenerator[AsyncSession, None]:
+    """Sesion de BD para tareas Celery.
+
+    Las tareas corren via ``asyncio.run()`` (un event loop nuevo por
+    invocacion). El pool del engine global guarda conexiones ligadas al
+    loop donde se crearon; reutilizarlo desde otro loop produce
+    ``RuntimeError: attached to a different loop``. Por eso cada tarea
+    usa un engine descartable que se dispone al final.
+    """
+    task_engine = create_async_engine(settings.database_url, echo=False)
+    maker = async_sessionmaker(
+        bind=task_engine, expire_on_commit=False, autoflush=False
+    )
+    try:
+        async with maker() as session:
+            yield session
+    finally:
+        await task_engine.dispose()
