@@ -1,0 +1,92 @@
+[project]
+name = "iglesia-belen-api"
+version = "0.1.0"
+description = "API del sistema de gestion de la Iglesia Bautista Belen"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "gunicorn>=23.0",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "celery[redis]>=5.4",
+    "redis>=5.2",
+    "python-jose[cryptography]>=3.3",
+    "pwdlib[argon2]>=0.2",
+    "fastapi-mail>=1.4",
+    "openpyxl>=3.1",
+    "xlsxwriter>=3.2",
+    "jinja2>=3.1",
+    # fpdf2: PDFs en Python puro (WeasyPrint requiere GTK/Pango nativos)
+    "fpdf2>=2.7",
+    "python-multipart>=0.0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+    "factory-boy>=3.3",
+    "testcontainers[postgres]>=4.8",
+    "ruff>=0.7",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+# B008: Depends(...)/require_permission(...) como valor por defecto es el
+# patron idiomatico de FastAPI en todo este proyecto, no un bug.
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+# Librerias de terceros sin stubs de tipos ni marcador py.typed.
+[[tool.mypy.overrides]]
+module = ["celery.*", "jose.*", "xlsxwriter.*", "fpdf.*"]
+ignore_missing_imports = true
+
+# Los decoradores @celery_app.task quedan sin tipar porque celery no
+# publica stubs; no vale la pena silenciar esto modulo por modulo con
+# comentarios, asi que se relaja aqui unicamente para los modulos que
+# definen tareas Celery.
+[[tool.mypy.overrides]]
+module = [
+    "app.core.celery_app",
+    "app.core.outbox_worker",
+    "app.modules.membresia.tasks",
+    "app.modules.reportes.tasks",
+    "app.modules.documentos.tasks",
+]
+disallow_untyped_decorators = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Modulos no se importan models.py entre si"
+type = "forbidden"
+source_modules = ["app.modules"]
+forbidden_modules = ["app.modules"]
+ignore_imports = [
+    "app.modules.** -> app.modules.*.service",
+    "app.modules.** -> app.modules.*.schemas",
+]

@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: belen
+      POSTGRES_PASSWORD: belen
+      POSTGRES_DB: iglesia_belen
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/docker/init-extensions.sql:/docker-entrypoint-initdb.d/init-extensions.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U belen"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://belen:belen@postgres:5432/iglesia_belen
+      REDIS_URL: redis://redis:6379/0
+      PORT: "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    volumes:
+      - storage_data:/app/storage
+
+  # Un solo proceso Celery con beat embebido (-B): recalculo nocturno
+  # de membresia, outbox (15s) y refresh de vistas materializadas (5min).
+  worker:
+    build:
+      context: ./backend
+    command: celery -A app.core.celery_app worker -B --loglevel=info
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://belen:belen@postgres:5432/iglesia_belen
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - storage_data:/app/storage
+
+  # nginx con el build de Vite empaquetado; proxifica /api/v1 al backend.
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  storage_data:

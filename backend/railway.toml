@@ -1,0 +1,5 @@
+[deploy]
+startCommand = "sh docker/start.sh"
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
