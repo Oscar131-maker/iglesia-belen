@@ -1,0 +1,6 @@
+[deploy]
+# nginx resuelve el upstream del api al arrancar; si el api aun no esta
+# listo el proceso sale y debe reintentar hasta que la red privada lo
+# resuelva.
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 20
