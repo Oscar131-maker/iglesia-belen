@@ -44,7 +44,7 @@ services:
   worker:
     build:
       context: ./backend
-    command: celery -A app.core.celery_app worker -B --loglevel=info
+    command: celery -A app.core.celery_app worker -B --pool=threads --concurrency=4 --loglevel=info
     env_file: ./backend/.env
     environment:
       DATABASE_URL: postgresql+asyncpg://belen:belen@postgres:5432/iglesia_belen
