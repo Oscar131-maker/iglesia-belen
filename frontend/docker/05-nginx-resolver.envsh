@@ -10,6 +10,16 @@
 # Resolver del contenedor = DNS de Railway: resuelve dominios publicos
 # (api-*.up.railway.app) y privados (*.railway.internal) por igual.
 
-_nameservers=$(awk '/^nameserver/ {print $2}' /etc/resolv.conf | tr '\n' ' ')
+# nginx exige IPv6 entre corchetes: "resolver fd12::10" es sintaxis
+# invalida, "resolver [fd12::10]" es valida.
+_nameservers=$(awk '/^nameserver/ {
+    if (index($2, ":") > 0) print "[" $2 "]";
+    else print $2
+}' /etc/resolv.conf | tr '\n' ' ')
 export NGINX_RESOLVER="${_nameservers:-8.8.8.8}"
 unset _nameservers
+
+# Normaliza API_URL: sin slash final, para que
+# `proxy_pass $api_upstream$request_uri` no produzca doble "//".
+API_URL="${API_URL%/}"
+export API_URL
