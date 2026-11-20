@@ -3,12 +3,17 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.security import CurrentUser, get_current_user, require_permission
+from app.core.security import (
+    CurrentUser,
+    decode_token,
+    get_current_user,
+    require_permission,
+)
 from app.modules.iam import service
 from app.modules.iam.schemas import (
     ForgotPasswordRequest,

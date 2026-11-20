@@ -28,8 +28,15 @@ export function LoginPage() {
     try {
       await login(values.email, values.password);
       navigate("/");
-    } catch {
-      setError("Credenciales invalidas");
+    } catch (err) {
+      // 401 = credenciales; cualquier otro error (502, timeout, CORS,
+      // API caida) significa que la peticion ni llego a autenticar.
+      const status = (err as { response?: { status?: number } }).response?.status;
+      setError(
+        status === 401
+          ? "Credenciales invalidas"
+          : `No se pudo contactar el servidor (HTTP ${status ?? "sin respuesta"})`
+      );
     }
   }
 

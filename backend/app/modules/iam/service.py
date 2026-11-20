@@ -127,7 +127,7 @@ async def obtener_usuario(session: AsyncSession, usuario_id: uuid.UUID) -> Usuar
         return _usuario_admin_env()
     stmt = (
         select(Usuario)
-        .options(selectinload(Usuario.roles))
+        .options(selectinload(Usuario.roles).selectinload(Rol.permisos))
         .where(Usuario.id == usuario_id)
     )
     result = await session.execute(stmt)
