@@ -4,8 +4,16 @@ server {
 
     client_max_body_size 20m;
 
+    # proxy_pass con variable: nginx resuelve el upstream en cada request
+    # en vez de hacerlo al arrancar. Con el estatico anterior, un API_URL
+    # que no resolviera (p.ej. red interna deshabilitada) tiraba el
+    # contenedor en crash-loop y toda la web quedaba caida.
+    resolver 8.8.8.8 1.1.1.1 valid=30s ipv6=off;
+    set $api_upstream ${API_URL};
+
     location /api/v1/ {
-        proxy_pass ${API_URL}/api/v1/;
+        proxy_pass $api_upstream$request_uri;
+        proxy_ssl_server_name on;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
