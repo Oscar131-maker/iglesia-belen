@@ -1,0 +1,15 @@
+#!/bin/sh
+# Extrae los nameservers del contenedor (/etc/resolv.conf) y los exporta
+# como NGINX_RESOLVER. El template los usa en la directiva `resolver`,
+# necesaria porque proxy_pass con variable resuelve el upstream en cada
+# request y nginx NO usa /etc/resolv.conf por si solo.
+#
+# Los scripts *.envsh en /docker-entrypoint.d/ se SOURcean, por eso el
+# export sobrevive hasta 20-envsubst-on-templates.sh.
+#
+# Resolver del contenedor = DNS de Railway: resuelve dominios publicos
+# (api-*.up.railway.app) y privados (*.railway.internal) por igual.
+
+_nameservers=$(awk '/^nameserver/ {print $2}' /etc/resolv.conf | tr '\n' ' ')
+export NGINX_RESOLVER="${_nameservers:-8.8.8.8}"
+unset _nameservers
