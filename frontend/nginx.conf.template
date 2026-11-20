@@ -20,10 +20,18 @@ server {
     location /api/v1/ {
         proxy_pass $api_upstream$request_uri;
         proxy_ssl_server_name on;
-        proxy_set_header Host $host;
+        # Host del upstream (api-*.up.railway.app), NO $host: el edge de
+        # Railway enruta por Host y con el dominio del frontend devolvia
+        # respuestas erroneas/gigantes -> "upstream sent too big header".
+        proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        # El login setea cookie de refresh + headers del edge de Railway;
+        # el buffer default (4k/8k) se desbordaba -> 502.
+        proxy_buffer_size 16k;
+        proxy_buffers 8 16k;
+        proxy_busy_buffers_size 32k;
         # Timeouts cortos: si el upstream no responde, devolver 502/504
         # rapido en vez de colgar el request (los 499 del log eran el
         # navegador abortando esperas largas).
