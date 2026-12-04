@@ -3,6 +3,12 @@
 Sistema de gestión de membresía, asistencia, Escuela Dominical, cargos,
 voz y voto, registros varios, beneficios, reportes y auditoría.
 
+## Capturas
+
+![Vista 1](docs/shot-1.png)
+![Vista 2](docs/shot-2.png)
+
+
 Monorepo con backend FastAPI (Python 3.12) y frontend React 19 +
 TypeScript. Ver `../ARQUITECTURA.md` para el detalle completo.
 
